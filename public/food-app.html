@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Food Pa Easy — Complete Prototype</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#F8F4EE;--bg2:#EEE8DA;--bg3:#E3DAC8;
+  --dark:#1A1108;--brown:#7A4F1E;--orange:#D4681E;--orange2:#E8823A;
+  --gold:#C9A030;--gold2:#EAC050;--cream:#FDFAF4;
+  --text:#1A1108;--text2:#6B5030;--text3:#9C7E50;
+  --green:#1E6040;--green2:#40A870;--red:#C02810;
+  --blue:#1848A0;--blue2:#3068D0;--purple:#5828A0;
+}
+html,body{height:100%;font-family:'Sora',-apple-system,sans-serif;background:#111;overflow:hidden;}
+
+.outer{display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;}
+
+.mode-bar{display:flex;gap:6px;margin-bottom:14px;background:rgba(255,255,255,0.06);border-radius:30px;padding:5px;}
+.mode-btn{padding:8px 18px;border-radius:24px;border:none;font-family:'Sora',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;letter-spacing:0.03em;}
+.mode-btn.on{background:var(--gold);color:#111;}
+.mode-btn.off{background:transparent;color:rgba(255,255,255,0.4);}
+
+.phone{width:390px;height:820px;background:var(--bg);border-radius:44px;overflow:hidden;position:relative;box-shadow:0 0 0 8px #222,0 40px 80px rgba(0,0,0,0.7);}
+
+.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden;}
+.screen.active{display:flex;}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.scroll::-webkit-scrollbar{display:none;}
+
+.sb{display:flex;justify-content:space-between;padding:14px 26px 0;font-size:11px;font-weight:700;flex-shrink:0;}
+.sb.dk{color:var(--text);}
+.sb.lt{color:rgba(255,255,255,0.8);}
+
+.bnav{display:flex;justify-content:space-around;padding:10px 0 22px;background:var(--cream);border-top:1px solid rgba(139,94,42,0.1);flex-shrink:0;}
+.nb{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;font-family:inherit;cursor:pointer;min-width:52px;}
+.nb-ic{font-size:20px;}
+.nb-lb{font-size:9px;font-weight:600;color:var(--text3);letter-spacing:0.04em;}
+.nb.on .nb-lb{color:var(--orange);}
+.nb-dot{width:4px;height:4px;border-radius:50%;background:var(--orange);margin-top:1px;}
+
+.back-row{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.back-btn{background:var(--bg2);border:none;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:var(--text);}
+.pg-title{font-size:26px;font-weight:800;color:var(--text);letter-spacing:-0.5px;}
+
+.toast{position:absolute;bottom:90px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--dark);color:var(--gold2);font-size:12px;font-weight:700;padding:10px 22px;border-radius:30px;opacity:0;pointer-events:none;transition:all 0.22s;white-space:nowrap;z-index:999;box-shadow:0 8px 32px rgba(0,0,0,0.4);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* SPLASH */
+#s-splash{background:#1A1108;align-items:center;justify-content:center;flex-direction:column;}
+.spl-ring{width:120px;height:120px;border-radius:50%;border:2px solid rgba(201,160,48,0.25);display:flex;align-items:center;justify-content:center;margin-bottom:24px;animation:fadeUp 0.7s ease both;}
+.spl-emoji{font-size:52px;}
+.spl-name{font-size:42px;font-weight:800;color:var(--gold2);letter-spacing:-2px;margin-bottom:4px;animation:fadeUp 0.7s 0.1s ease both;}
+.spl-tag{font-size:11px;color:rgba(255,255,255,0.3);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:10px;animation:fadeUp 0.7s 0.15s ease both;}
+.spl-loc{background:rgba(255,255,255,0.05);border-radius:10px;padding:8px 18px;font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:48px;animation:fadeUp 0.7s 0.2s ease both;}
+.spl-btns{display:flex;flex-direction:column;gap:10px;width:260px;animation:fadeUp 0.7s 0.3s ease both;}
+.spl-btn{border:none;border-radius:50px;padding:15px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;text-align:center;transition:transform 0.1s;}
+.spl-btn:active{transform:scale(0.97);}
+.spl-c{background:var(--gold);color:var(--dark);}
+.spl-r{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7);}
+.spl-a{background:rgba(212,104,30,0.15);color:var(--orange2);}
+
+/* HOME */
+.home-hdr{padding:10px 20px 0;flex-shrink:0;}
+.home-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.home-gr{font-size:12px;color:var(--text3);}
+.home-nm{font-size:20px;font-weight:800;color:var(--text);letter-spacing:-0.3px;}
+.ava{width:40px;height:40px;border-radius:50%;background:var(--brown);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;}
+.loc-pill{display:inline-flex;align-items:center;gap:6px;background:var(--bg2);border-radius:20px;padding:5px 12px;font-size:11px;color:var(--text2);font-weight:600;}
+.loc-dot{width:7px;height:7px;border-radius:50%;background:var(--orange);}
+
+.hot-banner{margin:12px 18px 0;background:linear-gradient(135deg,#1A1108 0%,#2C1A08 100%);border-radius:22px;padding:20px;position:relative;overflow:hidden;cursor:pointer;}
+.hot-banner::before{content:'';position:absolute;right:-20px;top:-20px;width:140px;height:140px;border-radius:50%;background:rgba(201,160,48,0.14);}
+.hot-tag{font-size:10px;color:var(--gold);font-weight:700;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:6px;}
+.hot-title{font-family:'DM Serif Display',serif;font-size:21px;color:#fff;line-height:1.2;margin-bottom:6px;position:relative;z-index:1;}
+.hot-rest{font-size:11px;color:rgba(255,255,255,0.4);margin-bottom:14px;}
+.hot-row{display:flex;align-items:center;gap:12px;position:relative;z-index:1;}
+.hot-btn{background:var(--gold);color:var(--dark);border:none;border-radius:20px;padding:9px 18px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;}
+.hot-price{font-size:14px;font-weight:800;color:rgba(255,255,255,0.6);}
+
+.sec-row{display:flex;justify-content:space-between;align-items:center;padding:0 18px;margin:14px 0 10px;}
+.sec-t{font-size:14px;font-weight:700;color:var(--text);}
+.sec-a{font-size:12px;color:var(--orange);font-weight:600;cursor:pointer;}
+
+.rest-scroll{display:flex;gap:12px;padding:0 18px;overflow-x:auto;margin-bottom:14px;scrollbar-width:none;}
+.rest-scroll::-webkit-scrollbar{display:none;}
+.rc{flex-shrink:0;width:130px;background:var(--cream);border-radius:16px;overflow:hidden;cursor:pointer;border:1px solid rgba(139,94,42,0.1);transition:transform 0.12s;}
+.rc:active{transform:scale(0.97);}
+.rc-img{width:100%;height:66px;display:flex;align-items:center;justify-content:center;font-size:30px;}
+.rc-info{padding:8px 10px 10px;}
+.rc-name{font-size:11px;font-weight:700;color:var(--text);}
+.rc-tag{font-size:9px;color:var(--text3);margin-top:2px;}
+.rc-open{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green2);margin-right:4px;}
+
+.cats{display:flex;gap:8px;padding:0 18px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none;}
+.cats::-webkit-scrollbar{display:none;}
+.cat{flex-shrink:0;padding:7px 15px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.12s;}
+.cat.on{background:var(--dark);color:#fff;}
+.cat.off{background:var(--bg2);color:var(--text2);}
+
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:0 18px;margin-bottom:14px;}
+.mc{background:var(--cream);border-radius:16px;overflow:hidden;cursor:pointer;border:1px solid rgba(139,94,42,0.08);transition:transform 0.12s;}
+.mc:active{transform:scale(0.97);}
+.mfi{width:100%;height:86px;display:flex;align-items:center;justify-content:center;font-size:38px;}
+.mci{padding:9px 11px 11px;}
+.mcn{font-size:12px;font-weight:700;color:var(--text);margin-bottom:2px;}
+.mcd{font-size:10px;color:var(--text3);margin-bottom:7px;line-height:1.4;}
+.mcr{display:flex;justify-content:space-between;align-items:center;}
+.mcp{font-size:13px;font-weight:800;color:var(--orange);}
+.add-btn{width:28px;height:28px;border-radius:50%;background:var(--dark);color:#fff;border:none;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background 0.12s,transform 0.1s;font-family:inherit;line-height:1;}
+.add-btn:active{transform:scale(0.88);background:var(--orange);}
+
+.cart-bar{margin:0 18px 14px;background:var(--orange);border-radius:16px;padding:13px 18px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;flex-shrink:0;}
+.cart-bar:active{background:var(--brown);}
+.cb-l{display:flex;align-items:center;gap:10px;}
+.cb-badge{background:#fff;color:var(--orange);width:26px;height:26px;border-radius:50%;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.cb-lbl{font-size:14px;font-weight:700;color:#fff;}
+.cb-tot{font-size:14px;font-weight:700;color:#fff;}
+
+/* CART */
+.cart-hdr{padding:12px 20px 14px;border-bottom:1px solid var(--bg2);flex-shrink:0;}
+.citem{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--bg2);}
+.ci-img{width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
+.ci-inf{flex:1;}
+.ci-n{font-size:13px;font-weight:700;color:var(--text);}
+.ci-p{font-size:12px;color:var(--orange);font-weight:600;margin-top:2px;}
+.ci-qty{display:flex;align-items:center;gap:10px;}
+.qbtn{width:28px;height:28px;border-radius:50%;background:var(--bg2);border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;}
+.qnum{font-size:14px;font-weight:700;color:var(--text);min-width:16px;text-align:center;}
+
+/* MSG NOTE IN CART */
+.msg-note-sec{padding:14px 18px;border-bottom:1px solid var(--bg2);}
+.msg-note-lbl{font-size:11px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;}
+.msg-note-inp{width:100%;background:var(--bg2);border:1.5px solid var(--bg3);border-radius:12px;padding:11px 14px;font-size:12px;color:var(--text);font-family:inherit;resize:none;outline:none;transition:border-color 0.12s;}
+.msg-note-inp:focus{border-color:var(--orange);}
+.msg-hint{font-size:10px;color:var(--text3);margin-top:6px;}
+
+.floor-sec{padding:14px 18px;border-bottom:1px solid var(--bg2);}
+.floor-lbl{font-size:11px;color:var(--text3);margin-bottom:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;}
+.floor-pills{display:flex;flex-wrap:wrap;gap:7px;}
+.fp{padding:7px 14px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid var(--bg3);background:#fff;color:var(--text2);transition:all 0.1s;}
+.fp.on{background:var(--dark);color:#fff;border-color:var(--dark);}
+
+.osum{padding:14px 18px;}
+.sr{display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px;color:var(--text2);}
+.stot{display:flex;justify-content:space-between;border-top:1px solid var(--bg2);padding-top:12px;margin-top:4px;font-size:15px;font-weight:800;color:var(--text);}
+.comm-note{background:rgba(201,160,48,0.1);border-radius:10px;padding:8px 12px;font-size:10px;color:var(--text2);margin:0 18px 14px;line-height:1.6;}
+.ckout-btn{margin:0 18px 18px;background:var(--dark);color:#fff;border:none;border-radius:50px;padding:16px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;width:calc(100% - 36px);}
+.ckout-btn:active{background:var(--brown);}
+
+/* PAYMENT */
+.pay-hdr{padding:12px 20px 14px;flex-shrink:0;}
+.pay-amt-card{margin:0 18px 16px;background:var(--dark);border-radius:20px;padding:22px;text-align:center;}
+.pal{font-size:10px;color:rgba(255,255,255,0.35);margin-bottom:6px;letter-spacing:0.1em;text-transform:uppercase;}
+.pa{font-size:36px;font-weight:800;color:var(--gold2);letter-spacing:-1px;}
+.pa-c{font-size:10px;color:rgba(255,255,255,0.3);margin-top:4px;}
+.pm-title{padding:0 18px 8px;font-size:11px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;}
+.pay-methods{display:flex;flex-direction:column;gap:8px;padding:0 18px;margin-bottom:12px;}
+.pmethod{background:var(--cream);border:2px solid transparent;border-radius:14px;padding:12px 14px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:all 0.12s;}
+.pmethod.on{border-color:var(--orange);background:#fff;}
+.pm-emo{font-size:24px;}
+.pm-inf{flex:1;}
+.pm-name{font-size:13px;font-weight:700;color:var(--text);}
+.pm-num{font-size:11px;color:var(--text3);}
+.pm-copy{background:var(--bg2);border:none;border-radius:8px;padding:5px 10px;font-size:10px;font-weight:700;color:var(--text2);cursor:pointer;font-family:inherit;}
+.upload-zone{margin:0 18px 12px;background:var(--bg2);border:2px dashed var(--bg3);border-radius:16px;padding:24px;text-align:center;cursor:pointer;transition:all 0.15s;}
+.upload-zone.done{border-color:var(--green2);background:rgba(64,168,112,0.08);}
+.up-ico{font-size:32px;margin-bottom:8px;}
+.up-txt{font-size:12px;color:var(--text3);line-height:1.5;}
+.pay-btn{margin:0 18px 18px;background:var(--green);color:#fff;border:none;border-radius:50px;padding:16px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;width:calc(100% - 36px);}
+
+/* TRACKING */
+.trk-hdr{padding:12px 20px 0;flex-shrink:0;}
+.oid-pill{display:inline-block;background:var(--bg2);border-radius:20px;padding:4px 12px;font-size:11px;color:var(--text2);font-weight:700;margin-bottom:6px;}
+.trk-card{margin:12px 18px;background:var(--cream);border-radius:20px;padding:20px;border:1px solid rgba(139,94,42,0.1);}
+.trk-emo{font-size:54px;text-align:center;margin-bottom:12px;animation:pulse 2s ease-in-out infinite;}
+.trk-title{font-size:20px;font-weight:800;color:var(--text);text-align:center;margin-bottom:4px;letter-spacing:-0.3px;}
+.trk-sub{font-size:12px;color:var(--text3);text-align:center;margin-bottom:20px;}
+.tstep{display:flex;align-items:flex-start;gap:12px;}
+.tsd{display:flex;flex-direction:column;align-items:center;flex-shrink:0;}
+.tdot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
+.tdot.done{background:var(--green);color:#fff;}
+.tdot.active{background:var(--orange);color:#fff;}
+.tdot.pend{background:var(--bg2);color:var(--text3);}
+.tline{width:2px;height:20px;background:var(--bg2);margin-top:2px;}
+.tline.done{background:var(--green);}
+.tsi{flex:1;padding-top:3px;padding-bottom:10px;}
+.tsn{font-size:13px;font-weight:600;}
+.tst{font-size:10px;color:var(--text3);margin-top:1px;}
+
+/* CHAT BUTTON */
+.chat-fab{position:absolute;bottom:100px;right:18px;width:52px;height:52px;border-radius:50%;background:var(--blue2);color:#fff;border:none;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(48,104,208,0.4);z-index:50;transition:transform 0.12s;}
+.chat-fab:active{transform:scale(0.92);}
+.chat-unread{position:absolute;top:0;right:0;width:18px;height:18px;background:var(--red);border-radius:50%;font-size:10px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;}
+
+/* ===== MESSAGING SCREEN ===== */
+#s-c-chat{background:var(--cream);}
+.chat-hdr{padding:12px 18px 12px;background:var(--dark);flex-shrink:0;}
+.chat-hdr-row{display:flex;align-items:center;gap:12px;}
+.chat-hdr-ava{width:38px;height:38px;border-radius:50%;background:var(--brown);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.chat-hdr-info{flex:1;}
+.chat-hdr-name{font-size:14px;font-weight:700;color:#fff;}
+.chat-hdr-order{font-size:10px;color:rgba(255,255,255,0.4);margin-top:1px;}
+.chat-hdr-status{font-size:10px;background:rgba(64,168,112,0.2);color:var(--green2);border-radius:10px;padding:3px 8px;font-weight:600;}
+
+.chat-body{flex:1;overflow-y:auto;padding:14px 16px;scrollbar-width:none;display:flex;flex-direction:column;gap:10px;}
+.chat-body::-webkit-scrollbar{display:none;}
+
+.msg{display:flex;flex-direction:column;max-width:75%;}
+.msg.mine{align-self:flex-end;align-items:flex-end;}
+.msg.theirs{align-self:flex-start;align-items:flex-start;}
+.msg-bubble{padding:10px 14px;border-radius:18px;font-size:13px;line-height:1.5;}
+.msg.mine .msg-bubble{background:var(--orange);color:#fff;border-bottom-right-radius:4px;}
+.msg.theirs .msg-bubble{background:#fff;color:var(--text);border-bottom-left-radius:4px;border:1px solid rgba(139,94,42,0.1);}
+.msg-time{font-size:10px;color:var(--text3);margin-top:3px;padding:0 4px;}
+.msg-sender{font-size:10px;color:var(--text3);margin-bottom:3px;font-weight:600;padding:0 4px;}
+
+.chat-suggestions{display:flex;gap:8px;padding:8px 16px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;background:var(--bg);}
+.chat-suggestions::-webkit-scrollbar{display:none;}
+.sug-chip{flex-shrink:0;padding:7px 14px;background:#fff;border:1.5px solid var(--bg3);border-radius:20px;font-size:11px;font-weight:600;color:var(--text2);cursor:pointer;white-space:nowrap;transition:all 0.1s;}
+.sug-chip:active{background:var(--bg2);}
+
+.chat-input-row{display:flex;align-items:flex-end;gap:8px;padding:10px 14px 20px;background:var(--bg);flex-shrink:0;border-top:1px solid var(--bg2);}
+.chat-inp{flex:1;background:#fff;border:1.5px solid var(--bg3);border-radius:22px;padding:10px 16px;font-size:13px;color:var(--text);font-family:inherit;resize:none;outline:none;max-height:80px;transition:border-color 0.12s;}
+.chat-inp:focus{border-color:var(--orange);}
+.chat-send-btn{width:40px;height:40px;border-radius:50%;background:var(--orange);color:#fff;border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background 0.12s;}
+.chat-send-btn:active{background:var(--brown);}
+
+/* ORDER HISTORY */
+.oh-card{background:var(--cream);border-radius:16px;padding:15px;margin-bottom:11px;cursor:pointer;border:1px solid rgba(139,94,42,0.08);}
+.ohc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.ohc-id{font-size:11px;color:var(--text3);font-weight:700;}
+.ohc-dt{font-size:10px;color:var(--text3);}
+.sbadge{font-size:10px;font-weight:700;border-radius:20px;padding:3px 10px;}
+.s-del{background:rgba(30,96,64,0.12);color:var(--green);}
+.s-pend{background:rgba(212,104,30,0.12);color:var(--orange);}
+.s-ver{background:rgba(201,160,48,0.15);color:#907020;}
+.ohc-items{font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.5;}
+.ohc-bot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--bg2);padding-top:8px;}
+.ohc-tot{font-size:14px;font-weight:800;color:var(--text);}
+.ohc-fl{font-size:11px;color:var(--text3);font-weight:600;}
+
+/* SUGGESTIONS BANNER */
+.sug-banner{margin:10px 18px 0;background:rgba(24,72,160,0.08);border:1.5px solid rgba(24,72,160,0.15);border-radius:16px;padding:14px 16px;}
+.sug-banner-title{font-size:12px;font-weight:700;color:var(--blue2);margin-bottom:8px;}
+.sug-items{display:flex;flex-wrap:wrap;gap:7px;}
+.sug-item{padding:6px 12px;background:rgba(24,72,160,0.08);border-radius:20px;font-size:11px;color:var(--blue2);font-weight:600;cursor:pointer;transition:all 0.1s;}
+.sug-item:active{background:rgba(24,72,160,0.18);}
+
+/* ===== RESTAURANT ===== */
+#s-rest-home{background:#0A1628;}
+.rest-hdr{background:#0A1628;padding:12px 20px 14px;flex-shrink:0;}
+.rest-hdr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.rhn{font-size:18px;font-weight:800;color:#fff;letter-spacing:-0.3px;}
+.rhs{font-size:11px;color:rgba(255,255,255,0.35);}
+.rest-open-pill{background:rgba(64,168,112,0.15);border-radius:20px;padding:6px 14px;font-size:11px;font-weight:700;color:var(--green2);cursor:pointer;border:none;font-family:inherit;}
+.rest-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px 14px;}
+.rst{background:rgba(255,255,255,0.05);border-radius:14px;padding:12px 10px;text-align:center;border:1px solid rgba(255,255,255,0.06);}
+.rst-n{font-size:20px;font-weight:800;color:#fff;}
+.rst-l{font-size:9px;color:rgba(255,255,255,0.35);margin-top:2px;text-transform:uppercase;letter-spacing:0.06em;}
+.rest-tabs{display:flex;background:rgba(255,255,255,0.03);flex-shrink:0;border-bottom:1px solid rgba(255,255,255,0.06);}
+.rtab{flex:1;padding:10px;font-size:10px;font-weight:700;text-align:center;color:rgba(255,255,255,0.3);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.12s;text-transform:uppercase;letter-spacing:0.04em;}
+.rtab.on{color:var(--gold);border-bottom-color:var(--gold);}
+.rsec{display:none;}
+.rsec.on{display:block;}
+.sec-lbl-dark{padding:10px 14px 6px;font-size:10px;color:rgba(255,255,255,0.25);font-weight:700;text-transform:uppercase;letter-spacing:0.1em;}
+
+.order-alert{margin:8px 14px;background:rgba(255,255,255,0.05);border-radius:16px;padding:15px;border:1px solid rgba(255,255,255,0.07);position:relative;}
+.order-alert.new-ord{border-color:var(--orange);}
+.oa-new{position:absolute;top:12px;right:12px;background:var(--orange);color:#fff;font-size:9px;font-weight:700;border-radius:10px;padding:3px 8px;text-transform:uppercase;letter-spacing:0.06em;}
+.oa-top{display:flex;justify-content:space-between;margin-bottom:8px;}
+.oa-id{font-size:13px;font-weight:700;color:rgba(255,255,255,0.9);}
+.oa-fl{font-size:11px;color:rgba(255,255,255,0.3);}
+.oa-items{font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:8px;line-height:1.5;}
+.oa-note{background:rgba(201,160,48,0.1);border-radius:8px;padding:8px 10px;font-size:11px;color:rgba(255,255,255,0.6);margin-bottom:10px;line-height:1.5;}
+.oa-note span{color:var(--gold);font-weight:600;}
+.oa-btns{display:flex;gap:8px;}
+.oa-btn{flex:1;padding:9px;border-radius:10px;border:none;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;}
+.oa-accept{background:var(--green);color:#fff;}
+.oa-ready{background:var(--orange);color:#fff;}
+.oa-chat-btn{background:rgba(48,104,208,0.2);color:#70A8FF;}
+
+/* RESTAURANT CHAT */
+#s-rest-chat{background:#0A1628;}
+.rest-chat-hdr{background:#0A1628;padding:12px 18px 14px;border-bottom:1px solid rgba(255,255,255,0.06);flex-shrink:0;}
+.rch-row{display:flex;align-items:center;gap:12px;}
+.rch-ava{width:38px;height:38px;border-radius:50%;background:var(--brown);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.rch-info{flex:1;}
+.rch-name{font-size:14px;font-weight:700;color:#fff;}
+.rch-order{font-size:10px;color:rgba(255,255,255,0.4);margin-top:1px;}
+
+.rest-chat-body{flex:1;overflow-y:auto;padding:14px 14px;scrollbar-width:none;background:#0D1F3A;display:flex;flex-direction:column;gap:10px;}
+.rest-chat-body::-webkit-scrollbar{display:none;}
+.rest-msg.mine .msg-bubble{background:rgba(48,104,208,0.6);color:#fff;border:none;}
+.rest-msg.theirs .msg-bubble{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.9);border:1px solid rgba(255,255,255,0.08);}
+.rest-msg{display:flex;flex-direction:column;max-width:78%;}
+.rest-msg.mine{align-self:flex-end;align-items:flex-end;}
+.rest-msg.theirs{align-self:flex-start;align-items:flex-start;}
+.rest-msg .msg-time{color:rgba(255,255,255,0.3);}
+.rest-msg .msg-sender{color:rgba(255,255,255,0.4);}
+
+.rest-sug{display:flex;gap:8px;padding:8px 14px;overflow-x:auto;scrollbar-width:none;background:#0A1628;flex-shrink:0;}
+.rest-sug::-webkit-scrollbar{display:none;}
+.rsug-chip{flex-shrink:0;padding:7px 14px;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.1);border-radius:20px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.6);cursor:pointer;white-space:nowrap;}
+
+.rest-chat-inp-row{display:flex;align-items:flex-end;gap:8px;padding:10px 14px 20px;background:#0A1628;flex-shrink:0;border-top:1px solid rgba(255,255,255,0.06);}
+.rest-chat-inp{flex:1;background:rgba(255,255,255,0.08);border:1.5px solid rgba(255,255,255,0.1);border-radius:22px;padding:10px 16px;font-size:13px;color:#fff;font-family:inherit;resize:none;outline:none;max-height:80px;}
+.rest-chat-inp::placeholder{color:rgba(255,255,255,0.3);}
+.rest-chat-send{width:40px;height:40px;border-radius:50%;background:var(--blue2);color:#fff;border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+.mtgl{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,0.04);}
+.mti-e{font-size:24px;}
+.mti-i{flex:1;}
+.mti-n{font-size:13px;color:rgba(255,255,255,0.8);font-weight:600;}
+.mti-p{font-size:11px;color:rgba(255,255,255,0.3);margin-top:2px;}
+.toggle{width:44px;height:24px;background:rgba(255,255,255,0.1);border-radius:12px;position:relative;cursor:pointer;transition:background 0.2s;flex-shrink:0;}
+.toggle.on{background:var(--green2);}
+.toggle::after{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform 0.2s;}
+.toggle.on::after{transform:translateX(20px);}
+
+/* ===== ADMIN ===== */
+#s-admin-home{background:#080504;}
+.adm-hdr{background:#080504;padding:12px 18px 14px;border-bottom:1px solid rgba(201,160,48,0.1);flex-shrink:0;}
+.adm-title{font-size:20px;font-weight:800;color:var(--gold2);letter-spacing:-0.5px;}
+.adm-sub{font-size:11px;color:rgba(255,255,255,0.2);margin-top:2px;}
+.adm-tabs{display:flex;background:rgba(255,255,255,0.02);flex-shrink:0;border-bottom:1px solid rgba(255,255,255,0.05);overflow-x:auto;scrollbar-width:none;}
+.adm-tabs::-webkit-scrollbar{display:none;}
+.atab{flex-shrink:0;padding:10px 12px;font-size:10px;font-weight:700;text-align:center;color:rgba(255,255,255,0.3);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.12s;text-transform:uppercase;letter-spacing:0.05em;white-space:nowrap;}
+.atab.on{color:var(--gold);border-bottom-color:var(--gold);}
+.asec{display:none;}
+.asec.on{display:block;}
+.adm-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px 14px;}
+.ast{background:rgba(255,255,255,0.04);border-radius:14px;padding:14px;border:1px solid rgba(201,160,48,0.08);}
+.ast-l{font-size:9px;color:rgba(255,255,255,0.25);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px;}
+.ast-n{font-size:24px;font-weight:800;color:var(--gold2);letter-spacing:-0.5px;}
+.ast-s{font-size:10px;color:rgba(255,255,255,0.2);margin-top:2px;}
+.ast-g .ast-n{color:var(--green2);}
+.ast-o .ast-n{color:var(--orange2);}
+.ast-b .ast-n{color:#70A8FF;}
+.adm-sec-lbl{padding:8px 14px;font-size:10px;color:rgba(255,255,255,0.2);font-weight:700;text-transform:uppercase;letter-spacing:0.1em;}
+.aoc{margin:0 14px 10px;background:rgba(255,255,255,0.04);border-radius:14px;padding:14px;border:1px solid rgba(255,255,255,0.05);}
+.aoc-top{display:flex;justify-content:space-between;margin-bottom:6px;}
+.aoc-id{font-size:12px;font-weight:700;color:rgba(255,255,255,0.8);}
+.aoc-info{font-size:10px;color:rgba(255,255,255,0.25);}
+.aoc-items{font-size:12px;color:rgba(255,255,255,0.45);margin-bottom:10px;line-height:1.5;}
+.aoc-acts{display:flex;gap:7px;align-items:center;flex-wrap:wrap;}
+.aoc-status{font-size:10px;color:var(--gold);background:rgba(201,160,48,0.1);border-radius:10px;padding:4px 10px;font-weight:700;}
+.aoc-btn{flex:1;padding:8px;border-radius:10px;border:none;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;min-width:55px;}
+.aoc-verify{background:var(--green);color:#fff;}
+.aoc-reject{background:rgba(192,40,16,0.2);color:#E06050;}
+.aoc-dispatch{background:var(--orange);color:#fff;}
+
+/* ADMIN CONVERSATIONS */
+.conv-card{margin:0 14px 10px;background:rgba(255,255,255,0.04);border-radius:14px;padding:14px;border:1px solid rgba(255,255,255,0.05);cursor:pointer;transition:background 0.1s;}
+.conv-card:active{background:rgba(255,255,255,0.07);}
+.conv-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.conv-id{font-size:12px;font-weight:700;color:rgba(255,255,255,0.8);}
+.conv-time{font-size:10px;color:rgba(255,255,255,0.25);}
+.conv-preview{font-size:12px;color:rgba(255,255,255,0.4);line-height:1.5;}
+.conv-unread{width:8px;height:8px;border-radius:50%;background:var(--orange);flex-shrink:0;}
+.conv-parties{font-size:10px;color:rgba(255,255,255,0.3);margin-bottom:4px;}
+
+/* ADMIN CHAT VIEW */
+#s-admin-chat{background:#080504;}
+.adm-chat-hdr{background:#080504;padding:12px 18px 14px;border-bottom:1px solid rgba(201,160,48,0.1);flex-shrink:0;}
+.ach-row{display:flex;align-items:center;gap:10px;}
+.ach-info{flex:1;}
+.ach-title{font-size:14px;font-weight:700;color:var(--gold2);}
+.ach-sub{font-size:10px;color:rgba(255,255,255,0.3);margin-top:2px;}
+.adm-chat-body{flex:1;overflow-y:auto;padding:14px;scrollbar-width:none;background:#0A0806;display:flex;flex-direction:column;gap:10px;}
+.adm-chat-body::-webkit-scrollbar{display:none;}
+.adm-chat-note{background:rgba(255,255,255,0.04);border-radius:10px;padding:8px 12px;font-size:11px;color:rgba(255,255,255,0.3);text-align:center;font-style:italic;}
+.amsg{display:flex;flex-direction:column;max-width:78%;}
+.amsg.cust{align-self:flex-start;align-items:flex-start;}
+.amsg.rest{align-self:flex-end;align-items:flex-end;}
+.amsg .msg-bubble{padding:10px 14px;border-radius:18px;font-size:13px;line-height:1.5;}
+.amsg.cust .msg-bubble{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.85);border-bottom-left-radius:4px;}
+.amsg.rest .msg-bubble{background:rgba(48,104,208,0.4);color:#fff;border-bottom-right-radius:4px;}
+.amsg .msg-sender{font-size:10px;font-weight:700;padding:0 4px;margin-bottom:3px;}
+.amsg.cust .msg-sender{color:var(--orange2);}
+.amsg.rest .msg-sender{color:#70A8FF;}
+.amsg .msg-time{font-size:10px;color:rgba(255,255,255,0.25);padding:0 4px;margin-top:3px;}
+.adm-chat-note-footer{padding:10px 14px 18px;background:#080504;flex-shrink:0;}
+.adm-note-pill{background:rgba(255,255,255,0.04);border-radius:10px;padding:10px 12px;font-size:11px;color:rgba(255,255,255,0.35);text-align:center;line-height:1.5;}
+
+/* NOTIFICATIONS */
+.notif-form{padding:14px;}
+.form-lbl{font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:6px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;}
+.form-inp{width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 14px;font-size:13px;color:#fff;font-family:inherit;margin-bottom:14px;outline:none;}
+.form-inp::placeholder{color:rgba(255,255,255,0.2);}
+.form-inp:focus{border-color:rgba(201,160,48,0.4);}
+.notif-type-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.notif-type{padding:7px 14px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.4);transition:all 0.12s;}
+.notif-type.on{background:var(--orange);color:#fff;border-color:var(--orange);}
+.notif-send-btn{background:var(--orange);color:#fff;border:none;border-radius:50px;padding:14px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;width:100%;margin-top:4px;}
+
+/* COMMISSION */
+.comm-card{margin:0 14px 10px;background:rgba(255,255,255,0.04);border-radius:14px;padding:14px;border:1px solid rgba(64,168,112,0.1);}
+.cc-top{display:flex;justify-content:space-between;margin-bottom:10px;}
+.cc-id{font-size:12px;font-weight:700;color:rgba(255,255,255,0.7);}
+.cc-dt{font-size:10px;color:rgba(255,255,255,0.25);}
+.cc-row{display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px;}
+.cc-l{color:rgba(255,255,255,0.35);}
+.cc-v{color:rgba(255,255,255,0.7);font-weight:600;}
+.cc-c{color:var(--green2);font-weight:700;font-size:13px;}
+
+/* BUILDINGS */
+.bld-card{margin:0 14px 10px;background:rgba(255,255,255,0.04);border-radius:14px;padding:14px;border:1px solid rgba(48,104,208,0.15);}
+.bld-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.bld-name{font-size:14px;font-weight:700;color:rgba(255,255,255,0.8);}
+.bld-badge{font-size:10px;background:rgba(48,104,208,0.15);color:#70A8FF;border-radius:10px;padding:3px 10px;font-weight:700;}
+.bld-info{font-size:11px;color:rgba(255,255,255,0.3);line-height:1.7;}
+.bld-btn{margin-top:10px;background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.5);border:none;border-radius:10px;padding:8px 14px;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;}
+
+.adm-form{padding:0 14px 14px;}
+.form-btn{background:var(--gold);color:var(--dark);border:none;border-radius:50px;padding:14px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;width:100%;}
+
+/* RESTAURANT MGMT */
+.rmc{margin:0 14px 10px;background:rgba(255,255,255,0.04);border-radius:14px;padding:14px;border:1px solid rgba(255,255,255,0.05);display:flex;align-items:center;gap:12px;}
+.rmc-e{font-size:30px;}
+.rmc-i{flex:1;}
+.rmc-n{font-size:13px;font-weight:700;color:rgba(255,255,255,0.8);}
+.rmc-m{font-size:10px;color:rgba(255,255,255,0.3);margin-top:2px;}
+.rmc-tog{width:44px;height:24px;background:var(--green2);border-radius:12px;position:relative;cursor:pointer;flex-shrink:0;}
+.rmc-tog::after{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;right:3px;}
+
+/* HIGHLIGHT MANAGER */
+.hl-card{margin:0 14px 10px;background:rgba(255,255,255,0.04);border-radius:14px;padding:14px;border:1px solid rgba(201,160,48,0.15);}
+.hl-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.hl-title{font-size:13px;font-weight:700;color:var(--gold2);}
+.hl-rest{font-size:10px;color:rgba(255,255,255,0.3);margin-top:2px;}
+.hl-active{font-size:10px;background:rgba(201,160,48,0.1);color:var(--gold);border-radius:10px;padding:3px 10px;font-weight:700;}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+@keyframes slideIn{from{opacity:0;transform:translateX(28px);}to{opacity:1;transform:translateX(0);}}
+@keyframes bounce{0%,100%{transform:scale(1);}50%{transform:scale(1.2);}}
+.slide-in{animation:slideIn 0.28s ease both;}
+
+.bg-warm{background:#FFF3E0;} .bg-grn{background:#E8F5E9;} .bg-pink{background:#FCE4EC;}
+.bg-yel{background:#FFFDE7;} .bg-blu{background:#E3F2FD;} .bg-pur{background:#F3E5F5;}
+</style>
+</head>
+<body>
+<div class="outer">
+  <div class="mode-bar">
+    <button class="mode-btn on" onclick="setMode('customer',this)">👤 Customer</button>
+    <button class="mode-btn off" onclick="setMode('restaurant',this)">🍳 Restaurant</button>
+    <button class="mode-btn off" onclick="setMode('admin',this)">⚙️ Super Admin</button>
+  </div>
+  <div class="phone">
+    <div class="toast" id="toast"></div>
+
+    <!-- SPLASH -->
+    <div class="screen active" id="s-splash" style="background:#1A1108;align-items:center;justify-content:center;flex-direction:column;">
+      <div class="spl-ring"><div class="spl-emoji">🍽️</div></div>
+      <div class="spl-name">Food Pa Easy</div>
+      <div class="spl-tag">Lilongwe · Office Delivery</div>
+      <div class="spl-loc">📍 Kang'ombe House</div>
+      <div class="spl-btns">
+        <button class="spl-btn spl-c" onclick="goTo('c-home')">👤 I'm a Customer</button>
+        <button class="spl-btn spl-r" onclick="goTo('rest-home')">🍳 Restaurant Login</button>
+        <button class="spl-btn spl-a" onclick="goTo('admin-home')">⚙️ Admin Access</button>
+      </div>
+    </div>
+
+    <!-- CUSTOMER HOME -->
+    <div class="screen" id="s-c-home">
+      <div class="sb dk"><span id="clk">9:41</span><span>●●● ▲ 🔋</span></div>
+      <div class="home-hdr">
+        <div class="home-top">
+          <div><div class="home-gr">Good afternoon 👋</div><div class="home-nm">Tawonga M.</div></div>
+          <button class="ava" onclick="goTo('c-profile')">TM</button>
+        </div>
+        <div class="loc-pill"><div class="loc-dot"></div>Kang'ombe House · Floor <span id="sel-fl">4</span></div>
+      </div>
+      <div class="scroll">
+        <div class="hot-banner" onclick="addToCart(1)">
+          <div class="hot-tag">🔥 Hot Meal Today</div>
+          <div class="hot-title">Nsima + Beef Stew<br>with vegetables</div>
+          <div class="hot-rest">by Mama's Kitchen · Kang'ombe House</div>
+          <div class="hot-row"><button class="hot-btn">Order Now</button><span class="hot-price">MK 4,500</span></div>
+        </div>
+        <!-- SUGGESTIONS -->
+        <div class="sug-banner">
+          <div class="sug-banner-title">💡 Popular right now</div>
+          <div class="sug-items">
+            <div class="sug-item" onclick="addToCart(9)">🎁 Nsima Combo MK5,000</div>
+            <div class="sug-item" onclick="addToCart(3)">🍗 Grilled Chicken MK5,200</div>
+            <div class="sug-item" onclick="addToCart(4)">🍟 Chips + Egg MK3,200</div>
+            <div class="sug-item" onclick="addToCart(7)">🥤 Cold Drink MK700</div>
+          </div>
+        </div>
+        <div class="sec-row"><div class="sec-t">Restaurants</div><div class="sec-a">See all</div></div>
+        <div class="rest-scroll">
+          <div class="rc" onclick="showToast('Opening Mama\'s Kitchen...')"><div class="rc-img bg-warm">🍲</div><div class="rc-info"><div class="rc-name"><span class="rc-open"></span>Mama's Kitchen</div><div class="rc-tag">Local meals</div></div></div>
+          <div class="rc" onclick="showToast('Opening Chipsy Corner...')"><div class="rc-img bg-yel">🍟</div><div class="rc-info"><div class="rc-name"><span class="rc-open"></span>Chipsy Corner</div><div class="rc-tag">Snacks & fries</div></div></div>
+          <div class="rc" onclick="showToast('Opening Fresh Bites...')"><div class="rc-img bg-grn">🥗</div><div class="rc-info"><div class="rc-name"><span class="rc-open"></span>Fresh Bites</div><div class="rc-tag">Healthy options</div></div></div>
+          <div class="rc" onclick="showToast('Opening Drink Up...')"><div class="rc-img bg-blu">🥤</div><div class="rc-info"><div class="rc-name"><span class="rc-open"></span>Drink Up</div><div class="rc-tag">Drinks & juices</div></div></div>
+        </div>
+        <div class="sec-row"><div class="sec-t">Today's Menu</div><div class="sec-a">Filter</div></div>
+        <div class="cats">
+          <div class="cat on" onclick="filterCat(this,'all')">All</div>
+          <div class="cat off" onclick="filterCat(this,'meal')">Meals</div>
+          <div class="cat off" onclick="filterCat(this,'snack')">Snacks</div>
+          <div class="cat off" onclick="filterCat(this,'drink')">Drinks</div>
+          <div class="cat off" onclick="filterCat(this,'combo')">Combos</div>
+        </div>
+        <div class="mgrid" id="menu-grid"></div>
+        <div style="height:8px;"></div>
+      </div>
+      <div class="cart-bar" id="cart-bar" onclick="goTo('c-cart')" style="display:none;">
+        <div class="cb-l"><div class="cb-badge" id="cb-cnt">0</div><span class="cb-lbl">View Cart</span></div>
+        <span class="cb-tot" id="cb-tot">MK 0</span>
+      </div>
+      <div class="bnav">
+        <button class="nb on" onclick="goTo('c-home')"><div class="nb-ic">🏠</div><div class="nb-lb" style="color:var(--orange)">Home</div><div class="nb-dot"></div></button>
+        <button class="nb" onclick="goTo('c-orders')"><div class="nb-ic">📋</div><div class="nb-lb">Orders</div></button>
+        <button class="nb" onclick="goTo('c-chat')" style="position:relative;"><div class="nb-ic">💬</div><div class="nb-lb">Chat</div><div id="chat-notif-dot" style="display:none;position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--red);"></div></button>
+        <button class="nb" onclick="goTo('c-profile')"><div class="nb-ic">👤</div><div class="nb-lb">Profile</div></button>
+      </div>
+    </div>
+
+    <!-- CUSTOMER CART -->
+    <div class="screen" id="s-c-cart">
+      <div class="sb dk"><span>9:41</span><span>●●● ▲ 🔋</span></div>
+      <div class="cart-hdr"><div class="back-row"><button class="back-btn" onclick="goTo('c-home')">‹</button></div><div class="pg-title">Your Cart</div></div>
+      <div class="scroll">
+        <div id="cart-list"></div>
+        <div class="msg-note-sec">
+          <div class="msg-note-lbl">💬 Message to Restaurant</div>
+          <textarea class="msg-note-inp" id="order-note" rows="3" placeholder="e.g. No onions please, extra sauce on the side, make it spicy..."></textarea>
+          <div class="msg-hint">💡 The restaurant will see this message with your order</div>
+        </div>
+        <div class="floor-sec">
+          <div class="floor-lbl">📍 Deliver to</div>
+          <div class="floor-pills">
+            <div class="fp" onclick="selF(this,'Basement')">Basement</div>
+            <div class="fp" onclick="selF(this,'Ground')">Ground</div>
+            <div class="fp" onclick="selF(this,'1')">Floor 1</div>
+            <div class="fp" onclick="selF(this,'2')">Floor 2</div>
+            <div class="fp" onclick="selF(this,'3')">Floor 3</div>
+            <div class="fp on" onclick="selF(this,'4')">Floor 4</div>
+            <div class="fp" onclick="selF(this,'5')">Floor 5</div>
+            <div class="fp" onclick="selF(this,'6')">Floor 6</div>
+            <div class="fp" onclick="selF(this,'7')">Floor 7</div>
+            <div class="fp" onclick="selF(this,'8')">Floor 8</div>
+            <div class="fp" onclick="selF(this,'9')">Floor 9</div>
+          </div>
+        </div>
+        <div class="osum">
+          <div class="sr"><span>Subtotal</span><span id="s-sub">MK 0</span></div>
+          <div class="sr"><span>Delivery fee</span><span style="color:var(--green)">Free 🎉</span></div>
+          <div class="sr"><span>Service fee (20%)</span><span id="s-fee">MK 0</span></div>
+          <div class="stot"><span>Total</span><span id="s-tot">MK 0</span></div>
+        </div>
+        <div class="comm-note">💡 20% service fee supports Food Pa Easy operations and ensures fast, reliable delivery to your floor.</div>
+      </div>
+      <button class="ckout-btn" onclick="goTo('c-payment')">Proceed to Payment →</button>
+    </div>
+
+    <!-- CUSTOMER PAYMENT -->
+    <div class="screen" id="s-c-payment">
+      <div class="sb dk"><span>9:41</span><span>●●● ▲ 🔋</span></div>
+      <div class="pay-hdr"><div class="back-row"><button class="back-btn" onclick="goTo('c-cart')">‹</button></div><div class="pg-title">Payment</div></div>
+      <div class="scroll">
+        <div class="pay-amt-card"><div class="pal">Total Amount</div><div class="pa" id="pay-amt">MK 0</div><div class="pa-c">Includes 20% service fee</div></div>
+        <div class="pm-title">Send payment to</div>
+        <div class="pay-methods">
+          <div class="pmethod on" onclick="selPM(this)"><div class="pm-emo">📱</div><div class="pm-inf"><div class="pm-name">Airtel Money</div><div class="pm-num">0991 234 567 · Food Pa Easy</div></div><button class="pm-copy" onclick="showToast('Copied!')">Copy</button></div>
+          <div class="pmethod" onclick="selPM(this)"><div class="pm-emo">💳</div><div class="pm-inf"><div class="pm-name">TNM Mpamba</div><div class="pm-num">0881 234 567 · Food Pa Easy</div></div><button class="pm-copy" onclick="showToast('Copied!')">Copy</button></div>
+          <div class="pmethod" onclick="selPM(this)"><div class="pm-emo">🏦</div><div class="pm-inf"><div class="pm-name">National Bank</div><div class="pm-num">1234-5678-9012 · Food Pa Easy Ltd</div></div><button class="pm-copy" onclick="showToast('Copied!')">Copy</button></div>
+        </div>
+        <div class="upload-zone" id="upzone" onclick="doUpload()">
+          <div class="up-ico" id="up-ico">📤</div>
+          <div class="up-txt" id="up-txt">Tap to upload <strong>payment screenshot</strong><br>or proof of payment</div>
+        </div>
+        <div style="height:10px;"></div>
+      </div>
+      <button class="pay-btn" onclick="submitOrder()">✓ Confirm & Place Order</button>
+    </div>
+
+    <!-- CUSTOMER TRACKING -->
+    <div class="screen" id="s-c-tracking">
+      <div class="sb dk"><span>9:41</span><span>●●● ▲ 🔋</span></div>
+      <div class="trk-hdr"><div class="oid-pill" id="trk-oid">Order #FPE-001</div><div class="pg-title">Tracking</div></div>
+      <div class="scroll" style="padding-top:8px;">
+        <div class="trk-card">
+          <div class="trk-emo" id="trk-emo">⏳</div>
+          <div class="trk-title" id="trk-title">Verifying Payment</div>
+          <div class="trk-sub" id="trk-sub">Admin is reviewing your screenshot</div>
+          <div id="trk-steps"></div>
+        </div>
+        <div style="padding:10px 18px 6px;font-size:13px;font-weight:700;color:var(--text);">Items Ordered</div>
+        <div style="margin:0 18px 12px;background:var(--cream);border-radius:14px;padding:14px 16px;" id="trk-items"></div>
+        <div style="padding:4px 18px;">
+          <div class="sr" style="font-size:14px;font-weight:800;color:var(--text);"><span>Total</span><span id="trk-tot">MK 0</span></div>
+          <div class="sr"><span>Floor</span><span id="trk-fl">Floor 4</span></div>
+        </div>
+        <button style="margin:8px 18px 10px;background:var(--blue2);color:#fff;border:none;border-radius:50px;padding:14px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;width:calc(100% - 36px);" onclick="goTo('c-chat')">💬 Message Restaurant</button>
+        <button style="margin:0 18px 18px;background:var(--orange);color:#fff;border:none;border-radius:50px;padding:14px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;width:calc(100% - 36px);" onclick="goTo('c-home')">← Back to Home</button>
+      </div>
+    </div>
+
+    <!-- CUSTOMER CHAT -->
+    <div class="screen" id="s-c-chat">
+      <div class="sb dk" style="background:var(--dark);padding-bottom:10px;"><span style="color:rgba(255,255,255,0.7)">9:41</span><span style="color:rgba(255,255,255,0.7)">●●● ▲ 🔋</span></div>
+      <div class="chat-hdr">
+        <div class="chat-hdr-row">
+          <button class="back-btn" onclick="goTo('c-home')" style="background:rgba(255,255,255,0.1);color:#fff;">‹</button>
+          <div class="chat-hdr-ava">🍲</div>
+          <div class="chat-hdr-info">
+            <div class="chat-hdr-name">Mama's Kitchen</div>
+            <div class="chat-hdr-order" id="chat-order-ref">Select an order to chat</div>
+          </div>
+          <div class="chat-hdr-status">● Online</div>
+        </div>
+      </div>
+      <div class="chat-body" id="cust-chat-body">
+        <div style="text-align:center;padding:20px 10px;font-size:12px;color:var(--text3);line-height:1.6;">
+          💬 Chat with the restaurant about your order.<br>Ask about ingredients, special requests, or delivery updates.
+        </div>
+      </div>
+      <div class="chat-suggestions">
+        <div class="sug-chip" onclick="sendCustMsg('No onions please 🙏')">No onions</div>
+        <div class="sug-chip" onclick="sendCustMsg('Extra sauce please!')">Extra sauce</div>
+        <div class="sug-chip" onclick="sendCustMsg('Make it spicy! 🌶️')">Make it spicy</div>
+        <div class="sug-chip" onclick="sendCustMsg('How long will it take?')">ETA?</div>
+        <div class="sug-chip" onclick="sendCustMsg('Can I change the side dish?')">Change side dish</div>
+        <div class="sug-chip" onclick="sendCustMsg('Is the meal ready yet?')">Is it ready?</div>
+      </div>
+      <div class="chat-input-row">
+        <textarea class="chat-inp" id="cust-chat-inp" rows="1" placeholder="Type a message..."></textarea>
+        <button class="chat-send-btn" onclick="sendCustMsg()">➤</button>
+      </div>
+    </div>
+
+    <!-- CUSTOMER ORDERS -->
+    <div class="screen" id="s-c-orders">
+      <div class="sb dk"><span>9:41</span><span>●●● ▲ 🔋</span></div>
+      <div class="cart-hdr"><div class="back-row"><button class="back-btn" onclick="goTo('c-home')">‹</button></div><div class="pg-title">My Orders</div></div>
+      <div class="scroll" style="padding:12px 18px;"><div id="orders-list"></div></div>
+      <div class="bnav">
+        <button class="nb" onclick="goTo('c-home')"><div class="nb-ic">🏠</div><div class="nb-lb">Home</div></button>
+        <button class="nb on"><div class="nb-ic">📋</div><div class="nb-lb" style="color:var(--orange)">Orders</div><div class="nb-dot"></div></button>
+        <button class="nb" onclick="goTo('c-chat')"><div class="nb-ic">💬</div><div class="nb-lb">Chat</div></button>
+        <button class="nb" onclick="goTo('c-profile')"><div class="nb-ic">👤</div><div class="nb-lb">Profile</div></button>
+      </div>
+    </div>
+
+    <!-- CUSTOMER PROFILE -->
+    <div class="screen" id="s-c-profile">
+      <div style="background:var(--dark);padding:14px 20px 24px;flex-shrink:0;">
+        <div class="sb lt" style="padding:0 0 12px;background:transparent;"><span>9:41</span><span>●●● ▲ 🔋</span></div>
+        <button class="back-btn" onclick="goTo('c-home')" style="background:rgba(255,255,255,0.1);color:#fff;margin-bottom:12px;">‹</button>
+        <div style="width:68px;height:68px;border-radius:50%;background:var(--brown);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff;margin:0 auto 12px;border:3px solid var(--gold);">TM</div>
+        <div style="font-size:18px;font-weight:700;color:#fff;text-align:center;margin-bottom:2px;">Tawonga Mbewe</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.35);text-align:center;">tawonga@kangombe.gov.mw</div>
+        <div style="display:flex;background:rgba(255,255,255,0.06);border-radius:14px;margin-top:16px;overflow:hidden;">
+          <div style="flex:1;padding:12px 8px;text-align:center;border-right:1px solid rgba(255,255,255,0.06);"><div style="font-size:18px;font-weight:800;color:var(--gold2);" id="prof-cnt">0</div><div style="font-size:9px;color:rgba(255,255,255,0.3);margin-top:2px;text-transform:uppercase;letter-spacing:0.06em;">Orders</div></div>
+          <div style="flex:1;padding:12px 8px;text-align:center;border-right:1px solid rgba(255,255,255,0.06);"><div style="font-size:18px;font-weight:800;color:var(--gold2);">4</div><div style="font-size:9px;color:rgba(255,255,255,0.3);margin-top:2px;text-transform:uppercase;letter-spacing:0.06em;">Floor</div></div>
+          <div style="flex:1;padding:12px 8px;text-align:center;"><div style="font-size:18px;font-weight:800;color:var(--gold2);">⭐4.9</div><div style="font-size:9px;color:rgba(255,255,255,0.3);margin-top:2px;text-transform:uppercase;letter-spacing:0.06em;">Rating</div></div>
+        </div>
+      </div>
+      <div class="scroll">
+        <div style="padding:14px 18px 6px;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);">Account</div>
+        <div style="display:flex;align-items:center;gap:14px;padding:14px 18px;cursor:pointer;border-bottom:1px solid var(--bg2);" onclick="showToast('Mobile Money settings')"><div style="width:36px;height:36px;border-radius:10px;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:17px;">📱</div><div style="flex:1;font-size:14px;color:var(--text);font-weight:500;">Mobile Money</div><div style="font-size:16px;color:var(--text3);">›</div></div>
+        <div style="display:flex;align-items:center;gap:14px;padding:14px 18px;cursor:pointer;border-bottom:1px solid var(--bg2);" onclick="showToast('Notifications')"><div style="width:36px;height:36px;border-radius:10px;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:17px;">🔔</div><div style="flex:1;font-size:14px;color:var(--text);font-weight:500;">Notifications</div><div style="font-size:16px;color:var(--text3);">›</div></div>
+        <div style="display:flex;align-items:center;gap:14px;padding:14px 18px;cursor:pointer;border-bottom:1px solid var(--bg2);" onclick="showToast('Building & floor')"><div style="width:36px;height:36px;border-radius:10px;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:17px;">🏢</div><div style="flex:1;font-size:14px;color:var(--text);font-weight:500;">Building & Floor</div><div style="font-size:16px;color:var(--text3);">›</div></div>
+        <div style="display:flex;align-items:center;gap:14px;padding:14px 18px;cursor:pointer;" onclick="goTo('splash')"><div style="width:36px;height:36px;border-radius:10px;background:rgba(192,40,16,0.1);display:flex;align-items:center;justify-content:center;font-size:17px;">🚪</div><div style="flex:1;font-size:14px;color:var(--red);font-weight:500;">Sign Out</div></div>
+      </div>
+    </div>
+
+    <!-- RESTAURANT HOME -->
+    <div class="screen" id="s-rest-home" style="background:#0A1628;">
+      <div class="sb lt" style="background:#0A1628;"><span>9:41</span><span>●●● ▲ 🔋</span></div>
+      <div class="rest-hdr">
+        <div class="rest-hdr-top"><div><div class="rhn">Mama's Kitchen</div><div class="rhs">Kang'ombe House · Ground Floor</div></div><button class="rest-open-pill" onclick="showToast('Status toggled')">● Open</button></div>
+      </div>
+      <div class="rest-stats">
+        <div class="rst"><div class="rst-n" id="rest-ord-cnt">0</div><div class="rst-l">Orders</div></div>
+        <div class="rst"><div class="rst-n" id="rest-pend">0</div><div class="rst-l">Pending</div></div>
+        <div class="rst"><div class="rst-n" id="rest-rev">MK 0</div><div class="rst-l">Revenue</div></div>
+      </div>
+      <div class="rest-tabs">
+        <div class="rtab on" onclick="restTab(this,'orders')">Orders</div>
+        <div class="rtab" onclick="restTab(this,'chat')">Chat</div>
+        <div class="rtab" onclick="restTab(this,'menu')">Menu</div>
+        <div class="rtab" onclick="restTab(this,'history')">History</div>
+      </div>
+      <div class="scroll">
+        <div class="rsec on" id="rsec-orders">
+          <div class="sec-lbl-dark">Live Orders</div>
+          <div id="rest-orders-list"></div>
+        </div>
+        <div class="rsec" id="rsec-chat">
+          <div class="sec-lbl-dark">Customer Messages</div>
+          <div id="rest-conv-list"></div>
+        </div>
+        <div class="rsec" id="rsec-menu">
+          <div class="sec-lbl-dark">Toggle availability today</div>
+          <div id="rest-menu-list"></div>
+        </div>
+        <div class="rsec" id="rsec-history">
+          <div class="sec-lbl-dark">Completed Orders</div>
+          <div id="rest-hist-list"></div>
+        </div>
+      </div>
+      <div style="padding:10px 0 20px;background:#0A1628;border-top:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-around;flex-shrink:0;">
+        <button class="nb" onclick="goTo('splash')" style="color:rgba(255,255,255,0.4);"><div class="nb-ic">🚪</div><div class="nb-lb" style="color:rgba(255,255,255,0.3);">Exit</div></button>
+        <button class="nb on"><div class="nb-ic">🍳</div><div class="nb-lb" style="color:var(--gold);">Kitchen</div><div style="width:4px;height:4px;border-radius:50%;background:var(--gold);margin-top:1px;"></div></button>
+        <button class="nb" onclick="showToast('Notifications')"><div class="nb-ic">🔔</div><div class="nb-lb" style="color:rgba(255,255,255,0.3);">Alerts</div></button>
+      </div>
+    </div>
+
+    <!-- RESTAURANT CHAT -->
+    <div class="screen" id="s-rest-chat" style="background:#0A1628;">
+      <div class="sb lt" style="background:#0A1628;"><span>9:41</span><span>●●● ▲ 🔋</span></div>
+      <div class="rest-chat-hdr">
+        <div class="rch-row">
+          <button class="back-btn" onclick="goTo('rest-home')" style="background:rgba(255,255,255,0.1);color:#fff;">‹</button>
+          <div class="rch-ava">👤</div>
+          <div class="rch-info"><div class="rch-name" id="rest-chat-customer">Tawonga M.</div><div class="rch-order" id="rest-chat-ordref">Order chat</div></div>
+          <div style="font-size:10px;background:rgba(64,168,112,0.2);color:var(--green2);border-radius:10px;padding:3px 8px;font-weight:600;">● Online</div>
+        </div>
+      </div>
+      <div class="rest-chat-body" id="rest-chat-body">
+        <div style="text-align:center;padding:20px 10px;font-size:12px;color:rgba(255,255,255,0.3);line-height:1.6;">Chat with customer about their order</div>
+      </div>
+      <div class="rest-sug">
+        <div class="rsug-chip" onclick="sendRestMsg('Order received! We\'re preparing it now 👨‍🍳')">Order received</div>
+        <div class="rsug-chip" onclick="sendRestMsg('Ready in 10 minutes ⏱️')">Ready in 10min</div>
+        <div class="rsug-chip" onclick="sendRestMsg('Out of that item, can we substitute?')">Out of stock</div>
+        <div class="rsug-chip" onclick="sendRestMsg('On the way to your floor! 🚀')">On the way</div>
+        <div class="rsug-chip" onclick="sendRestMsg('Done! Enjoy your meal 😊')">Delivered</div>
+      </div>
+      <div class="rest-chat-inp-row">
+        <textarea class="rest-chat-inp" id="rest-chat-inp" rows="1" placeholder="Reply to customer..."></textarea>
+        <button class="rest-chat-send" onclick="sendRestMsg()">➤</button>
+      </div>
+    </div>
+
+    <!-- ADMIN HOME -->
+    <div class="screen" id="s-admin-home" style="background:#080504;">
+      <div class="sb" style="color:rgba(255,255,255,0.5);background:#080504;padding-bottom:10px;"><span>9:41</span><span>●●● ▲ 🔋</span></div>
+      <div class="adm-hdr">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div><div class="adm-title">Super Admin</div><div class="adm-sub">Food Pa Easy · Full Control</div></div>
+          <button class="back-btn" onclick="goTo('splash')" style="background:rgba(255,255,255,0.06);color:#fff;">‹</button>
+        </div>
+      </div>
+      <div class="adm-tabs">
+        <div class="atab on" onclick="admTab(this,'dash')">Dashboard</div>
+        <div class="atab" onclick="admTab(this,'orders')">Orders</div>
+        <div class="atab" onclick="admTab(this,'conversations')">Chats</div>
+        <div class="atab" onclick="admTab(this,'commission')">Revenue</div>
+        <div class="atab" onclick="admTab(this,'notify')">Push</div>
+        <div class="atab" onclick="admTab(this,'buildings')">Buildings</div>
+        <div class="atab" onclick="admTab(this,'restaurants')">Restaurants</div>
+      </div>
+      <div class="scroll">
+        <!-- DASHBOARD -->
+        <div class="asec on" id="asec-dash">
+          <div class="adm-stats">
+            <div class="ast"><div class="ast-l">Today's Orders</div><div class="ast-n" id="adm-ord">0</div><div class="ast-s">All orders</div></div>
+            <div class="ast ast-g"><div class="ast-l">Revenue</div><div class="ast-n" id="adm-rev">MK 0</div><div class="ast-s">Today</div></div>
+            <div class="ast ast-o"><div class="ast-l">My Commission</div><div class="ast-n" id="adm-comm">MK 0</div><div class="ast-s">20% earned</div></div>
+            <div class="ast ast-b"><div class="ast-l">Active Chats</div><div class="ast-n" id="adm-chats">0</div><div class="ast-s">Conversations</div></div>
+          </div>
+          <div class="adm-sec-lbl">Pending Verifications</div>
+          <div id="adm-pending"></div>
+          <div class="adm-sec-lbl">Quick Actions</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px 14px;">
+            <button onclick="admTab(document.querySelector('.atab'),'notify');showToast('Go to Push tab')" style="background:rgba(212,104,30,0.15);color:var(--orange2);border:1px solid rgba(212,104,30,0.2);border-radius:14px;padding:14px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;">📣 Send Push Notif</button>
+            <button onclick="admTab(document.querySelectorAll('.atab')[2],'conversations')" style="background:rgba(48,104,208,0.12);color:#70A8FF;border:1px solid rgba(48,104,208,0.2);border-radius:14px;padding:14px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;">💬 View All Chats</button>
+            <button onclick="admTab(document.querySelectorAll('.atab')[5],'buildings')" style="background:rgba(201,160,48,0.1);color:var(--gold);border:1px solid rgba(201,160,48,0.15);border-radius:14px;padding:14px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;">🏢 Add Building</button>
+            <button onclick="admTab(document.querySelectorAll('.atab')[3],'commission')" style="background:rgba(64,168,112,0.1);color:var(--green2);border:1px solid rgba(64,168,112,0.15);border-radius:14px;padding:14px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;">💰 Revenue Report</button>
+          </div>
+        </div>
+
+        <!-- ORDERS -->
+        <div class="asec" id="asec-orders">
+          <div class="adm-sec-lbl" style="padding-top:12px;">All Orders Today</div>
+          <div id="adm-all-orders"></div>
+        </div>
+
+        <!-- CONVERSATIONS (Admin view all chats) -->
+        <div class="asec" id="asec-conversations">
+          <div class="adm-sec-lbl" style="padding-top:12px;">All Order Conversations</div>
+          <div id="adm-conv-list"></div>
+        </div>
+
+        <!-- COMMISSION/REVENUE -->
+        <div class="asec" id="asec-commission">
+          <div class="adm-stats" style="grid-template-columns:1fr 1fr;">
+            <div class="ast ast-g"><div class="ast-l">Total Earned</div><div class="ast-n" id="comm-total">MK 0</div><div class="ast-s">All time</div></div>
+            <div class="ast"><div class="ast-l">Commission Rate</div><div class="ast-n">20%</div><div class="ast-s">Per order</div></div>
+          </div>
+          <div class="adm-sec-lbl">Per Order Breakdown</div>
+          <div id="comm-list"></div>
+        </div>
+
+        <!-- PUSH NOTIFICATIONS -->
+        <div class="asec" id="asec-notify">
+          <div class="adm-sec-lbl" style="padding-top:12px;">Send Push Notification</div>
+          <div class="notif-form">
+            <div class="form-lbl">Send To</div>
+            <div class="notif-type-row">
+              <div class="notif-type on" onclick="selN(this)">All Users</div>
+              <div class="notif-type" onclick="selN(this)">Customers Only</div>
+              <div class="notif-type" onclick="selN(this)">Restaurants</div>
+              <div class="notif-type" onclick="selN(this)">Kang'ombe</div>
+            </div>
+            <div class="form-lbl">Notification Type</div>
+            <div class="notif-type-row">
+              <div class="notif-type on" onclick="selN(this)">🍽️ Menu Update</div>
+              <div class="notif-type" onclick="selN(this)">🎉 Promotion</div>
+              <div class="notif-type" onclick="selN(this)">📦 Order Update</div>
+              <div class="notif-type" onclick="selN(this)">📢 Announcement</div>
+            </div>
+            <div class="form-lbl">Title</div>
+            <input class="form-inp" id="notif-title" placeholder="e.g. 🔥 Today's lunch is ready!">
+            <div class="form-lbl">Message</div>
+            <textarea class="form-inp" rows="3" placeholder="e.g. Mama's Kitchen is serving Nsima + Beef Stew today. Order now before it runs out!" style="resize:none;"></textarea>
+            <div class="form-lbl">Quick Templates</div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+              <div onclick="document.getElementById('notif-title').value='🔥 Hot meal is ready!';showToast('Template applied')" style="background:rgba(255,255,255,0.04);border-radius:10px;padding:10px 12px;font-size:12px;color:rgba(255,255,255,0.5);cursor:pointer;border:1px solid rgba(255,255,255,0.06);">🔥 "Hot meal is ready!" template</div>
+              <div onclick="document.getElementById('notif-title').value='🎉 Special offer today only!';showToast('Template applied')" style="background:rgba(255,255,255,0.04);border-radius:10px;padding:10px 12px;font-size:12px;color:rgba(255,255,255,0.5);cursor:pointer;border:1px solid rgba(255,255,255,0.06);">🎉 "Special offer today!" template</div>
+              <div onclick="document.getElementById('notif-title').value='📦 Your order is on the way!';showToast('Template applied')" style="background:rgba(255,255,255,0.04);border-radius:10px;padding:10px 12px;font-size:12px;color:rgba(255,255,255,0.5);cursor:pointer;border:1px solid rgba(255,255,255,0.06);">📦 "Order on the way!" template</div>
+            </div>
+            <button class="notif-send-btn" onclick="sendPushNotif()">📣 Send Push Notification</button>
+          </div>
+        </div>
+
+        <!-- BUILDINGS -->
+        <div class="asec" id="asec-buildings">
+          <div class="adm-sec-lbl" style="padding-top:12px;">Registered Buildings</div>
+          <div class="bld-card">
+            <div class="bld-top"><div class="bld-name">🏢 Kang'ombe House</div><div class="bld-badge">Active</div></div>
+            <div class="bld-info">📍 City Centre, Lilongwe<br>🏗️ 11 floors (Basement, Ground, 1–9)<br>🍳 3 restaurants · 12 users</div>
+            <button class="bld-btn" onclick="showToast('Managing Kang\'ombe House...')">Manage Floors & Restaurants</button>
+          </div>
+          <div id="extra-buildings"></div>
+          <div class="adm-sec-lbl">Add New Building</div>
+          <div class="adm-form">
+            <div class="form-lbl">Building Name</div>
+            <input class="form-inp" id="bld-inp" placeholder="e.g. Civic House">
+            <div class="form-lbl">Address</div>
+            <input class="form-inp" placeholder="e.g. City Centre, Lilongwe">
+            <div class="form-lbl">Number of Floors</div>
+            <input class="form-inp" placeholder="e.g. 8" type="number">
+            <div class="form-lbl">Has Basement?</div>
+            <div style="display:flex;gap:8px;margin-bottom:14px;">
+              <div class="fp on" onclick="selF(this,'yes')">Yes</div>
+              <div class="fp" onclick="selF(this,'no')">No</div>
+            </div>
+            <button class="form-btn" onclick="addBuilding()">+ Add Building</button>
+          </div>
+        </div>
+
+        <!-- RESTAURANTS -->
+        <div class="asec" id="asec-restaurants">
+          <div class="adm-sec-lbl" style="padding-top:12px;">Active Restaurants</div>
+          <div class="rmc"><div class="rmc-e">🍲</div><div class="rmc-i"><div class="rmc-n">Mama's Kitchen</div><div class="rmc-m">Kang'ombe · Ground · Local meals</div></div><div class="rmc-tog" onclick="showToast('Toggle restaurant')"></div></div>
+          <div class="rmc"><div class="rmc-e">🍟</div><div class="rmc-i"><div class="rmc-n">Chipsy Corner</div><div class="rmc-m">Kang'ombe · Ground · Snacks</div></div><div class="rmc-tog" onclick="showToast('Toggle restaurant')"></div></div>
+          <div class="rmc"><div class="rmc-e">🥗</div><div class="rmc-i"><div class="rmc-n">Fresh Bites</div><div class="rmc-m">Kang'ombe · Floor 1 · Healthy</div></div><div class="rmc-tog" onclick="showToast('Toggle restaurant')"></div></div>
+          <div class="adm-sec-lbl">Daily Hot Meal Highlight</div>
+          <div class="hl-card">
+            <div class="hl-top"><div><div class="hl-title">🔥 Nsima + Beef Stew</div><div class="hl-rest">Mama's Kitchen · Today</div></div><div class="hl-active">Live</div></div>
+            <button style="background:rgba(201,160,48,0.1);color:var(--gold);border:none;border-radius:10px;padding:8px 14px;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;" onclick="showToast('Change highlight...')">Change Highlight</button>
+          </div>
+          <div class="adm-sec-lbl">Add Restaurant</div>
+          <div class="adm-form">
+            <div class="form-lbl">Restaurant Name</div>
+            <input class="form-inp" placeholder="e.g. Tasty Bites">
+            <div class="form-lbl">Building</div>
+            <input class="form-inp" placeholder="Kang'ombe House">
+            <div class="form-lbl">Floor</div>
+            <input class="form-inp" placeholder="e.g. Ground Floor">
+            <button class="form-btn" onclick="showToast('Restaurant added!')">+ Add Restaurant</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN CHAT VIEW -->
+    <div class="screen" id="s-admin-chat" style="background:#080504;">
+      <div class="sb" style="color:rgba(255,255,255,0.5);background:#080504;padding-bottom:10px;"><span>9:41</span><span>●●● ▲ 🔋</span></div>
+      <div class="adm-chat-hdr">
+        <div class="ach-row">
+          <button class="back-btn" onclick="goTo('admin-home')" style="background:rgba(255,255,255,0.06);color:#fff;">‹</button>
+          <div style="flex:1;">
+            <div class="ach-title" id="ach-title">Order Chat</div>
+            <div class="ach-sub" id="ach-sub">Customer ↔ Restaurant conversation</div>
+          </div>
+          <div style="font-size:10px;background:rgba(255,165,0,0.1);color:var(--gold);border-radius:10px;padding:4px 10px;font-weight:700;">👁️ Read Only</div>
+        </div>
+      </div>
+      <div class="adm-chat-body" id="adm-chat-body"></div>
+      <div class="adm-chat-note-footer">
+        <div class="adm-note-pill">👁️ You are viewing this conversation as admin. Customers and restaurants cannot see you here.</div>
+      </div>
+    </div>
+
+  </div><!-- /phone -->
+</div>
+
+<script>
+const MENU=[
+  {id:1,name:'Nsima + Beef Stew',desc:'Vegetables & gravy',price:4500,emoji:'🍲',bg:'bg-warm',cat:'meal'},
+  {id:2,name:'Rice + Beans',desc:'Coleslaw & tomato sauce',price:3800,emoji:'🍛',bg:'bg-grn',cat:'meal'},
+  {id:3,name:'Grilled Chicken',desc:'Half piece with roll',price:5200,emoji:'🍗',bg:'bg-pink',cat:'meal'},
+  {id:4,name:'Chips + Fried Egg',desc:'2 eggs, salted chips',price:3200,emoji:'🍟',bg:'bg-yel',cat:'meal'},
+  {id:5,name:'Mandazi x3',desc:'Fresh fried, with tea',price:800,emoji:'🍩',bg:'bg-yel',cat:'snack'},
+  {id:6,name:'Groundnuts Pack',desc:'Salted, roasted',price:500,emoji:'🥜',bg:'bg-warm',cat:'snack'},
+  {id:7,name:'Fanta / Coke',desc:'330ml cold can',price:700,emoji:'🥤',bg:'bg-blu',cat:'drink'},
+  {id:8,name:'Water Bottle',desc:'500ml sealed',price:400,emoji:'💧',bg:'bg-blu',cat:'drink'},
+  {id:9,name:'Combo: Nsima + Drink',desc:'Meal + Fanta/Coke',price:5000,emoji:'🎁',bg:'bg-pur',cat:'combo'},
+  {id:10,name:'Combo: Chips + Juice',desc:'Chips + Eku juice',price:3800,emoji:'🎁',bg:'bg-pur',cat:'combo'},
+];
+
+let cart={},floor='4',orders=[],currentOid=null,uploaded=false;
+// Shared conversation store: { orderId, messages:[{from,text,time}] }
+let conversations={};
+
+// ===== NAV =====
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const sc=document.getElementById('s-'+id);
+  sc.classList.add('active','slide-in');
+  setTimeout(()=>sc.classList.remove('slide-in'),350);
+  if(id==='c-cart')renderCart();
+  if(id==='c-payment')renderPayment();
+  if(id==='c-tracking')renderTracking();
+  if(id==='c-orders')renderOrders();
+  if(id==='c-profile')document.getElementById('prof-cnt').textContent=orders.length;
+  if(id==='rest-home')renderRestaurant();
+  if(id==='admin-home')renderAdmin();
+  if(id==='c-chat')renderCustChat();
+  if(id==='admin-chat')renderAdminChat();
+}
+
+function setMode(mode,btn){
+  document.querySelectorAll('.mode-btn').forEach(b=>{b.classList.remove('on');b.classList.add('off');});
+  btn.classList.replace('off','on');
+  if(mode==='customer')goTo('c-home');
+  if(mode==='restaurant')goTo('rest-home');
+  if(mode==='admin')goTo('admin-home');
+}
+
+// ===== MENU =====
+function renderMenu(filter='all'){
+  const items=filter==='all'?MENU:MENU.filter(m=>m.cat===filter);
+  document.getElementById('menu-grid').innerHTML=items.map(m=>`
+    <div class="mc"><div class="mfi ${m.bg}">${m.emoji}</div>
+    <div class="mci"><div class="mcn">${m.name}</div><div class="mcd">${m.desc}</div>
+    <div class="mcr"><div class="mcp">MK ${m.price.toLocaleString()}</div>
+    <button class="add-btn" onclick="addToCart(${m.id})">+</button></div></div></div>`).join('');
+}
+
+function filterCat(el,cat){
+  document.querySelectorAll('.cat').forEach(c=>{c.classList.remove('on');c.classList.add('off');});
+  el.classList.replace('off','on');renderMenu(cat);
+}
+
+// ===== CART =====
+function addToCart(id){
+  cart[id]=(cart[id]||0)+1;updateCartBar();
+  const m=MENU.find(x=>x.id===id);showToast(m.emoji+' Added to cart!');
+}
+function removeFromCart(id){
+  if(cart[id]>1)cart[id]--;else delete cart[id];
+  updateCartBar();renderCart();
+}
+function getSub(){return Object.entries(cart).reduce((s,[id,qty])=>{const m=MENU.find(x=>x.id===+id);return s+(m?m.price*qty:0);},0);}
+function getFee(){return Math.round(getSub()*0.20);}
+function updateCartBar(){
+  const cnt=Object.values(cart).reduce((a,b)=>a+b,0);
+  document.getElementById('cb-cnt').textContent=cnt;
+  document.getElementById('cb-tot').textContent='MK '+(getSub()+getFee()).toLocaleString();
+  document.getElementById('cart-bar').style.display=cnt>0?'flex':'none';
+}
+function renderCart(){
+  const items=Object.entries(cart);
+  if(!items.length){document.getElementById('cart-list').innerHTML='<div style="padding:40px 18px;text-align:center;color:var(--text3);font-size:14px;">Cart is empty 🛒</div>';return;}
+  document.getElementById('cart-list').innerHTML=items.map(([id,qty])=>{
+    const m=MENU.find(x=>x.id===+id);
+    return `<div class="citem"><div class="ci-img ${m.bg}">${m.emoji}</div>
+    <div class="ci-inf"><div class="ci-n">${m.name}</div><div class="ci-p">MK ${(m.price*qty).toLocaleString()}</div></div>
+    <div class="ci-qty"><button class="qbtn" onclick="removeFromCart(${id})">−</button><div class="qnum">${qty}</div><button class="qbtn" onclick="addToCart(${+id})">+</button></div></div>`;
+  }).join('');
+  const sub=getSub(),fee=getFee();
+  document.getElementById('s-sub').textContent='MK '+sub.toLocaleString();
+  document.getElementById('s-fee').textContent='MK '+fee.toLocaleString();
+  document.getElementById('s-tot').textContent='MK '+(sub+fee).toLocaleString();
+}
+function selF(el,f){
+  el.closest('.floor-pills,.adm-form').querySelectorAll('.fp').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');floor=f;
+  const fl=document.getElementById('sel-fl');if(fl)fl.textContent=f;
+}
+
+// ===== PAYMENT =====
+function renderPayment(){
+  document.getElementById('pay-amt').textContent='MK '+(getSub()+getFee()).toLocaleString();
+  uploaded=false;
+  document.getElementById('upzone').classList.remove('done');
+  document.getElementById('up-ico').textContent='📤';
+  document.getElementById('up-txt').innerHTML='Tap to upload <strong>payment screenshot</strong><br>or proof of payment';
+}
+function selPM(el){document.querySelectorAll('.pmethod').forEach(m=>m.classList.remove('on'));el.classList.add('on');}
+function doUpload(){
+  uploaded=true;
+  document.getElementById('upzone').classList.add('done');
+  document.getElementById('up-ico').textContent='✅';
+  document.getElementById('up-txt').innerHTML='<strong style="color:var(--green)">Screenshot uploaded!</strong><br>Payment proof received';
+  showToast('📎 Screenshot attached');
+}
+function submitOrder(){
+  if(!uploaded){showToast('⚠️ Upload payment screenshot first');return;}
+  const oid='FPE-'+String(orders.length+1).padStart(3,'0');
+  const note=document.getElementById('order-note').value;
+  const o={id:oid,items:{...cart},floor,subtotal:getSub(),fee:getFee(),total:getSub()+getFee(),status:'verifying',step:0,time:new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'}),note};
+  orders.unshift(o);currentOid=oid;
+  // Init conversation with order note if any
+  conversations[oid]=[];
+  if(note&&note.trim()){
+    conversations[oid].push({from:'customer',text:note.trim(),time:o.time});
+  }
+  cart={};updateCartBar();document.getElementById('order-note').value='';
+  // Set chat order ref
+  document.getElementById('chat-order-ref').textContent='Order #'+oid;
+  document.getElementById('chat-notif-dot').style.display='block';
+  goTo('c-tracking');
+  setTimeout(()=>advance(oid,1),3000);
+  setTimeout(()=>advance(oid,2),7000);
+  setTimeout(()=>advance(oid,3),14000);
+  // Restaurant auto-reply if note
+  if(note&&note.trim()){
+    setTimeout(()=>{
+      conversations[oid].push({from:'restaurant',text:'Hi! Got your note. We\'ll take care of that 👍',time:new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'})});
+      showToast('💬 Restaurant replied to your note!');
+    },4500);
+  }
+}
+
+function advance(id,step){
+  const o=orders.find(x=>x.id===id);if(!o)return;
+  o.step=step;
+  if(step===1){o.status='confirmed';showToast('✅ Payment confirmed!');}
+  if(step===2){o.status='preparing';showToast('👨‍🍳 Being prepared');}
+  if(step===3){o.status='delivered';showToast('🚀 Food on the way!');}
+  if(document.getElementById('s-c-tracking').classList.contains('active')&&currentOid===id)renderTracking();
+}
+
+// ===== TRACKING =====
+const STEPS=['Order Received','Payment Verified','Being Prepared','Out for Delivery'];
+const SM={verifying:{e:'⏳',t:'Verifying Payment',s:'Admin is reviewing your screenshot'},confirmed:{e:'✅',t:'Payment Confirmed!',s:'Your food is being prepared'},preparing:{e:'👨‍🍳',t:'Being Prepared',s:'Kitchen is cooking your order'},delivered:{e:'🚀',t:'Food on the Way!',s:'Delivery heading to your floor'}};
+function renderTracking(){
+  const o=orders.find(x=>x.id===currentOid);if(!o)return;
+  document.getElementById('trk-oid').textContent='Order #'+o.id;
+  const sm=SM[o.status]||SM.verifying;
+  document.getElementById('trk-emo').textContent=sm.e;
+  document.getElementById('trk-title').textContent=sm.t;
+  document.getElementById('trk-sub').textContent=sm.s;
+  document.getElementById('trk-tot').textContent='MK '+o.total.toLocaleString();
+  document.getElementById('trk-fl').textContent='Floor '+o.floor;
+  document.getElementById('trk-steps').innerHTML=STEPS.map((lbl,i)=>{
+    const done=i<o.step,active=i===o.step;
+    const cls=done?'done':active?'active':'pend';
+    const icon=done?'✓':active?'●':String(i+1);
+    const lc=done?' done':'';
+    const line=i<3?`<div class="tline${lc}"></div>`:'';
+    const nc=done?'var(--text)':active?'var(--orange)':'var(--text3)';
+    return `<div class="tstep"><div class="tsd"><div class="tdot ${cls}">${icon}</div>${line}</div><div class="tsi"><div class="tsn" style="color:${nc}">${lbl}</div><div class="tst">${done||active?o.time:'Pending'}</div></div></div>`;
+  }).join('');
+  document.getElementById('trk-items').innerHTML=Object.entries(o.items).map(([id,qty])=>{
+    const m=MENU.find(x=>x.id===+id);
+    return `<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);padding:4px 0;"><span>${m.emoji} ${m.name} ×${qty}</span><span>MK ${(m.price*qty).toLocaleString()}</span></div>`;
+  }).join('');
+}
+
+// ===== ORDERS =====
+function renderOrders(){
+  if(!orders.length){document.getElementById('orders-list').innerHTML='<div style="padding:60px 0;text-align:center;color:var(--text3);font-size:14px;">No orders yet.<br><br>Place your first order!</div>';return;}
+  const bm={delivered:'s-del',confirmed:'s-pend',verifying:'s-ver',preparing:'s-pend'};
+  const lm={delivered:'Delivered',confirmed:'Confirmed',verifying:'Verifying',preparing:'Preparing'};
+  document.getElementById('orders-list').innerHTML=orders.map(o=>{
+    const names=Object.entries(o.items).map(([id,qty])=>{const m=MENU.find(x=>x.id===+id);return `${m.name} ×${qty}`;}).join(', ');
+    return `<div class="oh-card" onclick="currentOid='${o.id}';goTo('c-tracking')">
+      <div class="ohc-top"><div><div class="ohc-id">#${o.id}</div><div class="ohc-dt">${o.time}</div></div><span class="sbadge ${bm[o.status]}">${lm[o.status]}</span></div>
+      <div class="ohc-items">${names}</div>
+      <div class="ohc-bot"><div class="ohc-tot">MK ${o.total.toLocaleString()}</div><div class="ohc-fl">Floor ${o.floor}</div></div></div>`;
+  }).join('');
+}
+
+// ===== CUSTOMER CHAT =====
+function renderCustChat(){
+  const oid=currentOid||( orders.length?orders[0].id:null);
+  if(!oid){document.getElementById('cust-chat-body').innerHTML='<div style="text-align:center;padding:40px 10px;font-size:13px;color:var(--text3);">Place an order first to chat with a restaurant</div>';return;}
+  currentOid=oid;
+  document.getElementById('chat-order-ref').textContent='Order #'+oid;
+  document.getElementById('chat-notif-dot').style.display='none';
+  renderChatMessages();
+}
+
+function renderChatMessages(){
+  const msgs=conversations[currentOid]||[];
+  const body=document.getElementById('cust-chat-body');
+  if(!msgs.length){body.innerHTML='<div style="text-align:center;padding:20px 10px;font-size:12px;color:var(--text3);line-height:1.6;">💬 Chat with the restaurant about your order.<br>Use the quick replies below or type a message.</div>';return;}
+  body.innerHTML=msgs.map(m=>`
+    <div class="msg ${m.from==='customer'?'mine':'theirs'}">
+      <div class="msg-sender">${m.from==='customer'?'You':'Mama\'s Kitchen'}</div>
+      <div class="msg-bubble">${m.text}</div>
+      <div class="msg-time">${m.time}</div>
+    </div>`).join('');
+  setTimeout(()=>{body.scrollTop=body.scrollHeight;},50);
+}
+
+function sendCustMsg(preset){
+  const inp=document.getElementById('cust-chat-inp');
+  const text=preset||inp.value.trim();
+  if(!text)return;
+  if(!currentOid&&orders.length)currentOid=orders[0].id;
+  if(!currentOid){showToast('Place an order first');return;}
+  if(!conversations[currentOid])conversations[currentOid]=[];
+  const time=new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'});
+  conversations[currentOid].push({from:'customer',text,time});
+  inp.value='';
+  renderChatMessages();
+  // Auto restaurant reply
+  const replies=['On it! 👨‍🍳','Sure, no problem!','Got it, noted ✅','We\'ll take care of that!','Done! Anything else?'];
+  setTimeout(()=>{
+    conversations[currentOid].push({from:'restaurant',text:replies[Math.floor(Math.random()*replies.length)],time:new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'})});
+    renderChatMessages();
+    if(!document.getElementById('s-c-chat').classList.contains('active'))showToast('💬 Restaurant replied!');
+  },1500);
+}
+
+// ===== RESTAURANT =====
+function renderRestaurant(){
+  document.getElementById('rest-ord-cnt').textContent=orders.length;
+  document.getElementById('rest-pend').textContent=orders.filter(o=>o.status==='verifying'||o.status==='confirmed').length;
+  const rev=orders.reduce((s,o)=>s+Math.round(o.subtotal*0.8),0);
+  document.getElementById('rest-rev').textContent=rev>=1000?'MK '+(rev/1000).toFixed(1)+'K':'MK '+rev;
+  const active=orders.filter(o=>o.status!=='delivered'&&o.status!=='rejected');
+  document.getElementById('rest-orders-list').innerHTML=active.length?active.map(o=>restOrderCard(o)).join(''):'<div style="padding:20px 14px;font-size:13px;color:rgba(255,255,255,0.3);">No active orders</div>';
+  // Conversations in restaurant
+  const convOrders=orders.filter(o=>conversations[o.id]&&conversations[o.id].length>0);
+  document.getElementById('rest-conv-list').innerHTML=convOrders.length?convOrders.map(o=>{
+    const msgs=conversations[o.id];
+    const last=msgs[msgs.length-1];
+    return `<div class="conv-card" onclick="openRestChat('${o.id}')">
+      <div class="conv-top"><div class="conv-id">#${o.id}</div><div class="conv-time">${last.time}</div></div>
+      <div class="conv-parties">Customer: Tawonga M.</div>
+      <div class="conv-preview">${last.from==='customer'?'👤':'🍳'} ${last.text.substring(0,60)}${last.text.length>60?'...':''}</div>
+    </div>`;
+  }).join(''):'<div style="padding:20px 14px;font-size:13px;color:rgba(255,255,255,0.3);">No messages yet</div>';
+  document.getElementById('rest-menu-list').innerHTML=MENU.filter(m=>m.cat==='meal'||m.cat==='combo').map(m=>`
+    <div class="mtgl"><div class="mti-e">${m.emoji}</div><div class="mti-i"><div class="mti-n">${m.name}</div><div class="mti-p">MK ${m.price.toLocaleString()}</div></div>
+    <div class="toggle on" onclick="this.classList.toggle('on');showToast('Menu updated!')"></div></div>`).join('');
+  document.getElementById('rest-hist-list').innerHTML=orders.filter(o=>o.status==='delivered').map(o=>{
+    const names=Object.entries(o.items).map(([id,qty])=>{const m=MENU.find(x=>x.id===+id);return `${m.emoji} ${m.name}×${qty}`;}).join(', ');
+    return `<div class="order-alert" style="margin:8px 14px;"><div class="oa-top"><div class="oa-id">#${o.id}</div><div class="oa-fl">Floor ${o.floor}</div></div><div class="oa-items">${names}</div><div style="font-size:12px;color:var(--green2);font-weight:600;">✓ Delivered · MK ${Math.round(o.subtotal*0.8).toLocaleString()} earned</div></div>`;
+  }).join('')||'<div style="padding:20px 14px;font-size:13px;color:rgba(255,255,255,0.3);">No completed orders</div>';
+}
+
+function openRestChat(oid){
+  currentOid=oid;
+  const o=orders.find(x=>x.id===oid);
+  document.getElementById('rest-chat-customer').textContent='Tawonga M.';
+  document.getElementById('rest-chat-ordref').textContent='Order #'+oid+(o&&o.note?' · Note: '+o.note.substring(0,30):'');
+  renderRestChatMessages();
+  goTo('rest-chat');
+}
+
+function renderRestChatMessages(){
+  const msgs=conversations[currentOid]||[];
+  const body=document.getElementById('rest-chat-body');
+  if(!msgs.length){body.innerHTML='<div style="text-align:center;padding:20px 10px;font-size:12px;color:rgba(255,255,255,0.3);">No messages yet</div>';return;}
+  body.innerHTML=msgs.map(m=>`
+    <div class="rest-msg ${m.from==='restaurant'?'mine':'theirs'}">
+      <div class="msg-sender">${m.from==='customer'?'Tawonga M.':'You'}</div>
+      <div class="msg-bubble">${m.text}</div>
+      <div class="msg-time">${m.time}</div>
+    </div>`).join('');
+  setTimeout(()=>{body.scrollTop=body.scrollHeight;},50);
+}
+
+function sendRestMsg(preset){
+  const inp=document.getElementById('rest-chat-inp');
+  const text=preset||inp.value.trim();
+  if(!text)return;
+  if(!currentOid){showToast('No active chat');return;}
+  if(!conversations[currentOid])conversations[currentOid]=[];
+  const time=new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'});
+  conversations[currentOid].push({from:'restaurant',text,time});
+  inp.value='';
+  renderRestChatMessages();
+  showToast('✅ Message sent to customer');
+  document.getElementById('chat-notif-dot').style.display='block';
+}
+
+function restTab(el,tab){
+  document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('on'));el.classList.add('on');
+  document.querySelectorAll('.rsec').forEach(s=>s.classList.remove('on'));
+  document.getElementById('rsec-'+tab).classList.add('on');
+}
+
+function restOrderCard(o){
+  const names=Object.entries(o.items).map(([id,qty])=>{const m=MENU.find(x=>x.id===+id);return `${m.emoji} ${m.name} ×${qty}`;}).join(', ');
+  const hasNote=o.note&&o.note.trim();
+  return `<div class="order-alert ${o.status==='confirmed'?'new-ord':''}" style="margin:8px 14px;">
+    ${o.status==='confirmed'?'<div class="oa-new">New</div>':''}
+    <div class="oa-top"><div class="oa-id">#${o.id} · Floor ${o.floor}</div><div class="oa-fl">${o.time}</div></div>
+    <div class="oa-items">${names}</div>
+    ${hasNote?`<div class="oa-note"><span>📝 Customer note:</span> ${o.note}</div>`:''}
+    <div class="oa-btns">
+      <button class="oa-btn oa-accept" onclick="showToast('Order accepted!')">Accept</button>
+      <button class="oa-btn oa-ready" onclick="showToast('Marked ready!')">Ready</button>
+      <button class="oa-btn oa-chat-btn" onclick="openRestChat('${o.id}')">💬 Chat</button>
+    </div></div>`;
+}
+
+// ===== ADMIN =====
+function renderAdmin(){
+  const total=orders.reduce((s,o)=>s+o.total,0);
+  const comm=orders.reduce((s,o)=>s+o.fee,0);
+  const convCount=Object.keys(conversations).filter(k=>conversations[k].length>0).length;
+  document.getElementById('adm-ord').textContent=orders.length;
+  document.getElementById('adm-rev').textContent=total>=1000?'MK '+(total/1000).toFixed(1)+'K':'MK '+total;
+  document.getElementById('adm-comm').textContent=comm>=1000?'MK '+(comm/1000).toFixed(1)+'K':'MK '+comm;
+  document.getElementById('adm-chats').textContent=convCount;
+  document.getElementById('comm-total').textContent=comm>=1000?'MK '+(comm/1000).toFixed(1)+'K':'MK '+comm;
+  const pending=orders.filter(o=>o.status==='verifying');
+  document.getElementById('adm-pending').innerHTML=pending.length?pending.map(o=>adminCard(o)).join(''):'<div style="padding:12px 14px;font-size:13px;color:rgba(255,255,255,0.25);">No pending verifications ✓</div>';
+  document.getElementById('adm-all-orders').innerHTML=orders.length?orders.map(o=>adminCard(o)).join(''):'<div style="padding:12px 14px;font-size:13px;color:rgba(255,255,255,0.25);">No orders yet</div>';
+  // Admin conversation list
+  const convOrders=orders.filter(o=>conversations[o.id]&&conversations[o.id].length>0);
+  document.getElementById('adm-conv-list').innerHTML=convOrders.length?convOrders.map(o=>{
+    const msgs=conversations[o.id];
+    const last=msgs[msgs.length-1];
+    const unread=msgs.some(m=>m.from==='customer');
+    return `<div class="conv-card" onclick="viewAdminChat('${o.id}')">
+      <div class="conv-top"><div style="display:flex;align-items:center;gap:8px;"><div class="conv-id">#${o.id}</div>${unread?'<div class="conv-unread"></div>':''}</div><div class="conv-time">${last.time}</div></div>
+      <div class="conv-parties">👤 Tawonga M. ↔ 🍳 Mama's Kitchen</div>
+      <div class="conv-preview">${last.from==='customer'?'👤':'🍳'} ${last.text.substring(0,55)}${last.text.length>55?'...':''}</div>
+    </div>`;
+  }).join(''):'<div style="padding:16px 14px;font-size:13px;color:rgba(255,255,255,0.25);">No conversations yet</div>';
+  document.getElementById('comm-list').innerHTML=orders.length?orders.map(o=>{
+    const names=Object.entries(o.items).map(([id,qty])=>{const m=MENU.find(x=>x.id===+id);return `${m.name}×${qty}`;}).join(', ');
+    return `<div class="comm-card">
+      <div class="cc-top"><div class="cc-id">#${o.id}</div><div class="cc-dt">${o.time}</div></div>
+      <div class="cc-row"><span class="cc-l">Order Total</span><span class="cc-v">MK ${o.total.toLocaleString()}</span></div>
+      <div class="cc-row"><span class="cc-l">Restaurant (80%)</span><span class="cc-v">MK ${Math.round(o.subtotal*0.8).toLocaleString()}</span></div>
+      <div class="cc-row"><span class="cc-l">My Commission (20%)</span><span class="cc-c">MK ${o.fee.toLocaleString()}</span></div>
+    </div>`;
+  }).join(''):'<div style="padding:12px 14px;font-size:13px;color:rgba(255,255,255,0.25);">No revenue yet</div>';
+}
+
+function viewAdminChat(oid){
+  currentOid=oid;
+  const o=orders.find(x=>x.id===oid);
+  document.getElementById('ach-title').textContent='Order #'+oid+' Chat';
+  document.getElementById('ach-sub').textContent='Tawonga M. ↔ Mama\'s Kitchen';
+  renderAdminChat();
+  goTo('admin-chat');
+}
+
+function renderAdminChat(){
+  const msgs=conversations[currentOid]||[];
+  const body=document.getElementById('adm-chat-body');
+  if(!msgs.length){body.innerHTML='<div class="adm-chat-note">No messages in this conversation yet.</div>';return;}
+  body.innerHTML=`<div class="adm-chat-note">Conversation started · Order #${currentOid}</div>`+msgs.map(m=>`
+    <div class="amsg ${m.from==='customer'?'cust':'rest'}">
+      <div class="msg-sender">${m.from==='customer'?'👤 Customer (Tawonga M.)':'🍳 Restaurant (Mama\'s Kitchen)'}</div>
+      <div class="msg-bubble">${m.text}</div>
+      <div class="msg-time">${m.time}</div>
+    </div>`).join('');
+  setTimeout(()=>{body.scrollTop=body.scrollHeight;},50);
+}
+
+function adminCard(o){
+  const names=Object.entries(o.items).map(([id,qty])=>{const m=MENU.find(x=>x.id===+id);return `${m.emoji} ${m.name}×${qty}`;}).join(', ');
+  let acts='';
+  if(o.status==='verifying')acts=`<div class="aoc-status">Awaiting</div><button class="aoc-btn aoc-verify" onclick="admAction('${o.id}','verify')">✓ Verify</button><button class="aoc-btn aoc-reject" onclick="admAction('${o.id}','reject')">✗ Reject</button>`;
+  else if(o.status==='confirmed'||o.status==='preparing')acts=`<div class="aoc-status">${o.status}</div><button class="aoc-btn aoc-dispatch" onclick="admAction('${o.id}','dispatch')">🚀 Dispatch</button>`;
+  else acts=`<div class="aoc-status">${o.status}</div>`;
+  const hasChat=conversations[o.id]&&conversations[o.id].length>0;
+  return `<div class="aoc"><div class="aoc-top"><div class="aoc-id">#${o.id} · MK ${o.total.toLocaleString()}</div><div class="aoc-info">Floor ${o.floor} · ${o.time}</div></div>
+    <div class="aoc-items">${names}${o.note?`<br><span style="color:var(--gold);font-size:10px;">📝 Note: ${o.note.substring(0,40)}</span>`:''}</div>
+    <div class="aoc-acts">${acts}${hasChat?`<button class="aoc-btn" style="background:rgba(48,104,208,0.2);color:#70A8FF;" onclick="viewAdminChat('${o.id}')">💬 Chat</button>`:''}
+    </div></div>`;
+}
+
+function admAction(id,action){
+  const o=orders.find(x=>x.id===id);if(!o)return;
+  if(action==='verify'){o.status='confirmed';o.step=1;showToast('✅ Order #'+id+' verified');setTimeout(()=>{o.status='preparing';o.step=2;renderAdmin();},2000);}
+  else if(action==='reject'){o.status='rejected';showToast('❌ Rejected');}
+  else if(action==='dispatch'){o.status='delivered';o.step=3;showToast('🚀 Dispatched!');}
+  renderAdmin();
+}
+
+function admTab(el,tab){
+  document.querySelectorAll('.atab').forEach(t=>t.classList.remove('on'));el.classList.add('on');
+  document.querySelectorAll('.asec').forEach(s=>s.classList.remove('on'));
+  document.getElementById('asec-'+tab).classList.add('on');
+}
+
+function addBuilding(){
+  const name=document.getElementById('bld-inp').value;
+  if(!name){showToast('⚠️ Enter building name');return;}
+  const div=document.createElement('div');div.className='bld-card';
+  div.innerHTML=`<div class="bld-top"><div class="bld-name">🏢 ${name}</div><div class="bld-badge">Active</div></div><div class="bld-info">📍 Lilongwe<br>🏗️ Floors being set up</div>`;
+  document.getElementById('extra-buildings').appendChild(div);
+  document.getElementById('bld-inp').value='';
+  showToast('🏢 '+name+' added!');
+}
+
+function selN(el){
+  el.closest('.notif-type-row').querySelectorAll('.notif-type').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function sendPushNotif(){
+  const title=document.getElementById('notif-title').value||'Notification';
+  showToast('📣 "'+title+'" sent to all users!');
+  document.getElementById('notif-title').value='';
+}
+
+// TOAST
+let toastT;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// CLOCK
+function tick(){const t=new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'});document.querySelectorAll('.sb span:first-child').forEach(el=>el.textContent=t);}
+tick();setInterval(tick,30000);
+
+// INIT
+renderMenu();
+</script>
+</body>
+</html>
